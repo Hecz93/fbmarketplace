@@ -1,20 +1,15 @@
 {
     "version": 2,
-    "buildCommand": "pip install -r requirements.txt",
     "rewrites": [
         {
-            "source": "/api/(.*)",
-            "destination": "/api/$1"
-        },
-        {
-            "source": "/(.*)",
+            "source": "/((?!api/).*)",
             "destination": "/public/$1"
         }
     ],
     "crons": [
         {
             "path": "/api/cron/scrape",
-            "schedule": "0 */4 * * *"
+            "schedule": "0 0 * * *"
         }
     ]
 }
