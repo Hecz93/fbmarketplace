@@ -7,7 +7,7 @@ import os
 
 # Add lib to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from lib.storage import save_scraped_items, save_image_base64
+from lib.storage import save_scraped_items, save_image_base64, get_settings, add_to_post_queue
 
 # Load cities
 CITIES_DB = [
@@ -20,8 +20,6 @@ CITIES_DB = [
     {"city": "Atlanta, GA", "lat": 33.7490, "lon": -84.3880, "cl_url": "https://atlanta.craigslist.org/search/fua"}
 ]
 
-MARKUP_PERCENTAGE = 1.40
-
 def get_city_data(city_name):
     for c in CITIES_DB:
         if city_name.lower() in c['city'].lower():
@@ -33,106 +31,62 @@ def rewrite_description(desc):
     clean_desc = desc.replace("QR Code Link to This Post", "").strip()
     return f"{introduction}\n\n{clean_desc}\n\nDM for availability. Pickup only."
 
-def scrape_craigslist(city_data):
-    """Scrape Craigslist using requests + BeautifulSoup (lightweight)"""
+def scrape_craigslist(city_data, markup):
     scraped_items = []
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
     
     try:
-        headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-        
-        # Get search page
         response = requests.get(city_data['cl_url'], headers=headers, timeout=10)
         soup = BeautifulSoup(response.text, 'html.parser')
-        
-        # Find listings (Craigslist structure)
         listings = soup.select('.cl-static-search-result')[:3]
         
-        for i, item in enumerate(listings):
+        for item in listings:
             try:
-                # Extract title and price
-                title_elem = item.select_one('.title')
-                price_elem = item.select_one('.price')
+                title = item.select_one('.title').get_text(strip=True)
+                price_text = item.select_one('.price').get_text(strip=True).replace('$', '').replace(',', '')
+                price = float(price_text)
                 
-                if not title_elem or not price_elem:
-                    continue
+                if price < 20 or price > 500: continue
                 
-                title = title_elem.get_text(strip=True)
-                price_text = price_elem.get_text(strip=True).replace('$', '').replace(',', '')
+                link = item.select_one('a').get('href', '')
+                item_soup = BeautifulSoup(requests.get(link, headers=headers, timeout=10).text, 'html.parser')
                 
-                try:
-                    price = float(price_text)
-                except:
-                    continue
+                img_src = item_soup.select_one('img').get('src', '') if item_soup.select_one('img') else ''
+                desc = item_soup.select_one('#postingbody').get_text(strip=True) if item_soup.select_one('#postingbody') else "No description"
                 
-                if price < 20 or price > 500:
-                    continue
-                
-                # Get item link
-                link_elem = item.select_one('a')
-                if not link_elem:
-                    continue
-                    
-                link = link_elem.get('href', '')
-                if not link.startswith('http'):
-                    continue
-                
-                # Get item details page
-                item_response = requests.get(link, headers=headers, timeout=10)
-                item_soup = BeautifulSoup(item_response.text, 'html.parser')
-                
-                # Get image
-                img_elem = item_soup.select_one('img')
-                img_src = img_elem.get('src', '') if img_elem else ''
-                
-                # Get description
-                desc_elem = item_soup.select_one('#postingbody')
-                desc = desc_elem.get_text(strip=True) if desc_elem else "No description available"
-                
-                # Download image and convert to base64
                 image_data_url = ""
                 if img_src:
-                    try:
-                        img_response = requests.get(img_src, headers=headers, timeout=10)
-                        if img_response.status_code == 200:
-                            image_data_url = save_image_base64(img_src, img_response.content)
-                    except:
-                        pass
+                    img_res = requests.get(img_src, headers=headers, timeout=10)
+                    if img_res.status_code == 200:
+                        image_data_url = save_image_base64(img_src, img_res.content)
                 
-                scraped_items.append({
+                item_obj = {
                     "city": city_data['city'],
                     "title": title,
                     "original_price": price,
-                    "listing_price": int(price * MARKUP_PERCENTAGE),
+                    "listing_price": int(price * markup),
                     "description": rewrite_description(desc),
                     "image_url": image_data_url,
                     "lat": city_data['lat'],
-                    "lon": city_data['lon']
-                })
+                    "lon": city_data['lon'],
+                    "source_url": link
+                }
+                scraped_items.append(item_obj)
+                add_to_post_queue(item_obj)
                 
-            except Exception as e:
-                print(f"Error scraping item: {e}")
-                continue
-                
-    except Exception as e:
-        print(f"Error scraping city: {e}")
-    
+            except: continue
+    except: pass
     return scraped_items
 
 class handler(BaseHTTPRequestHandler):
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        self.end_headers()
-    
     def do_POST(self):
         try:
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)
             data = json.loads(post_data.decode())
+            
+            settings = get_settings()
+            markup = settings.get('markup', 1.40)
             
             city_name = data.get('city')
             city_data = get_city_data(city_name)
@@ -145,23 +99,14 @@ class handler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps({"error": "City not found"}).encode())
                 return
             
-            print(f"Scraping {city_data['city']}...")
-            scraped_items = scrape_craigslist(city_data)
-            
-            # Save to storage
+            scraped_items = scrape_craigslist(city_data, markup)
             save_scraped_items(city_name, scraped_items)
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
-            
-            response = {
-                "status": "Scrape Complete",
-                "items": scraped_items
-            }
-            
-            self.wfile.write(json.dumps(response).encode())
+            self.wfile.write(json.dumps({"status": "Scrape Complete", "items": scraped_items}).encode())
             
         except Exception as e:
             self.send_response(500)

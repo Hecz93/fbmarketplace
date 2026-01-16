@@ -23,6 +23,7 @@
             --text-dim: #94a3b8;
             --glass-border: rgba(255, 255, 255, 0.1);
             --success: #10b981;
+            --danger: #ef4444;
         }
 
         * {
@@ -109,13 +110,91 @@
             }
         }
 
+        /* Settings Card */
+        .settings-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .settings-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .settings-info p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .toggle-btn {
+            width: 50px;
+            height: 26px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: var(--success);
+        }
+
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toggle-btn.active::after {
+            transform: translateX(24px);
+        }
+
+        input[type="number"] {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            width: 80px;
+            font-family: inherit;
+            font-weight: 600;
+            text-align: center;
+        }
+
         .section-title {
             font-size: 0.8rem;
             font-weight: 700;
             color: var(--text-dim);
-            margin: 25px 0 15px 5px;
+            margin: 25px 0 12px 5px;
             text-transform: uppercase;
             letter-spacing: 1.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .city-grid {
@@ -137,16 +216,6 @@
 
         .card:active {
             transform: scale(0.98);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
         }
 
         .card-header {
@@ -272,15 +341,6 @@
             font-size: 1.2rem;
         }
 
-        .item-preview-img {
-            width: 100%;
-            aspect-ratio: 1;
-            object-fit: cover;
-            border-radius: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
         .detail-card {
             background: rgba(15, 23, 42, 0.5);
             border-radius: 18px;
@@ -302,54 +362,7 @@
         .detail-value {
             font-size: 1rem;
             font-weight: 500;
-            padding-right: 60px;
             word-break: break-word;
-        }
-
-        .copy-pill {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: var(--primary);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 100px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .copy-pill:active {
-            opacity: 0.7;
-        }
-
-        .steps-container {
-            margin-top: 24px;
-        }
-
-        .step-item {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-            font-size: 0.9rem;
-            line-height: 1.4;
-            color: var(--text-dim);
-        }
-
-        .step-number {
-            flex-shrink: 0;
-            width: 22px;
-            height: 22px;
-            background: var(--primary);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: 700;
         }
 
         /* Loader */
@@ -368,7 +381,6 @@
             }
         }
 
-        /* Pull to refresh / Overlays */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -382,7 +394,6 @@
             font-size: 0.9rem;
             z-index: 2000;
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
         }
 
         .toast.show {
@@ -396,195 +407,142 @@
         <header>
             <p class="subtitle">Digital Arbitrage</p>
             <h1>Flip Pro</h1>
-            <div class="status-badge">
+            <div class="status-badge" id="botStatus">
                 <div class="status-dot"></div>
                 Cloud Engine Online
             </div>
         </header>
 
-        <p class="section-title">Active Markets</p>
+        <!-- Automation Settings -->
+        <div class="settings-card">
+            <div class="settings-row">
+                <div class="settings-info">
+                    <h4>Autonomous Mode</h4>
+                    <p>Auto-scrape 10 cities & queue for posting</p>
+                </div>
+                <div id="autoToggle" class="toggle-btn" onclick="toggleAuto()"></div>
+            </div>
+            <div class="settings-row">
+                <div class="settings-info">
+                    <h4>Profit Margin (%)</h4>
+                    <p>Applied to all new listings automatically</p>
+                </div>
+                <input type="number" id="markupInput" value="40" onchange="updateSettings()">
+            </div>
+        </div>
+
+        <p class="section-title">
+            Active Markets
+            <span id="queueCount" style="color:var(--primary); font-size:0.7rem">Queue: 0 items</span>
+        </p>
         <div class="city-grid" id="cityList"></div>
     </div>
 
-    <!-- Posting Modal -->
-    <div id="postModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Marketplace</h2>
-                <div class="close-btn" onclick="closeModal()">✕</div>
-            </div>
-            <div id="modalBody"></div>
-        </div>
-    </div>
-
-    <div id="toast" class="toast">Copied to clipboard!</div>
+    <div id="toast" class="toast">Settings updated!</div>
 
     <script>
         const cities = [
-            "New York, NY",
-            "Los Angeles, CA",
-            "Chicago, IL",
-            "Houston, TX",
-            "Phoenix, AZ",
-            "Miami, FL",
-            "Atlanta, GA"
+            "New York, NY", "Los Angeles, CA", "Chicago, IL", "Houston, TX",
+            "Phoenix, AZ", "Miami, FL", "Atlanta, GA", "Dallas, TX",
+            "Austin, TX", "Philadelphia, PA"
         ];
+        let settings = { markup: 1.40, auto_mode: false };
         let scrapedItems = {};
 
-        // Render cities
-        const cityList = document.getElementById('cityList');
-        cities.forEach(city => {
-            const cityKey = city.replace(/\s/g, '').replace(',', '');
-            cityList.innerHTML += `
-            <div class="card">
-                <div class="card-header">
-                    <div class="city-info">
-                        <h3>${city}</h3>
-                        <div class="city-status" id="status-${cityKey}">Ready to scan</div>
+        // Initialization
+        window.onload = async () => {
+            await fetchSettings();
+            renderCities();
+        };
+
+        async function fetchSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                settings = data;
+                document.getElementById('markupInput').value = Math.round((settings.markup - 1) * 100);
+                if (settings.auto_mode) document.getElementById('autoToggle').classList.add('active');
+            } catch (e) { console.error('Failed to load settings'); }
+        }
+
+        async function updateSettings() {
+            const markup = (parseFloat(document.getElementById('markupInput').value) / 100) + 1;
+            settings.markup = markup;
+            await saveSettings();
+        }
+
+        async function toggleAuto() {
+            const btn = document.getElementById('autoToggle');
+            settings.auto_mode = !settings.auto_mode;
+            btn.classList.toggle('active');
+            await saveSettings();
+            showToast(settings.auto_mode ? 'Autonomous Mode: ON' : 'Autonomous Mode: OFF');
+        }
+
+        async function saveSettings() {
+            await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            });
+            showToast('Settings saved to cloud');
+        }
+
+        function renderCities() {
+            const cityList = document.getElementById('cityList');
+            cityList.innerHTML = '';
+            cities.forEach(city => {
+                const cityKey = city.replace(/\s/g, '').replace(',', '');
+                cityList.innerHTML += `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="city-info">
+                            <h3>${city}</h3>
+                            <div class="city-status" id="status-${cityKey}">Ready</div>
+                        </div>
                     </div>
-                </div>
-                <div class="card-actions">
-                    <button class="btn-scrape" onclick="scrape('${city}')">
-                        <span id="label-${cityKey}">🔍 Quick Scan</span>
-                    </button>
-                    <button class="btn-post" id="btn-${cityKey}" onclick="showPostModal('${city}')" disabled>
-                        📤 Post to FB
-                    </button>
-                </div>
-            </div>`;
-        });
+                    <div class="card-actions">
+                        <button class="btn-scrape" onclick="scrape('${city}')">
+                            <span id="label-${cityKey}">🔍 Scan</span>
+                        </button>
+                    </div>
+                </div>`;
+            });
+        }
 
         async function scrape(city) {
             const cityKey = city.replace(/\s/g, '').replace(',', '');
             const statusEl = document.getElementById(`status-${cityKey}`);
             const labelEl = document.getElementById(`label-${cityKey}`);
 
-            const originalLabel = labelEl.innerHTML;
             labelEl.innerHTML = '<div class="loader"></div>';
-            statusEl.innerText = 'Scanning Craigslist...';
+            statusEl.innerText = 'Scanning...';
 
             try {
-                const response = await fetch('/api/scrape', {
+                const res = await fetch('/api/scrape', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ city })
                 });
-
-                const data = await response.json();
-
+                const data = await res.json();
                 if (data.items && data.items.length > 0) {
-                    scrapedItems[city] = data.items[0];
-                    statusEl.innerHTML = `<span style="color:var(--success)">✓ ${data.items[0].title}</span>`;
-                    document.getElementById(`btn-${cityKey}`).disabled = false;
-                    showToast('Target item identified!');
+                    statusEl.innerHTML = `<span style="color:var(--success)">✓ Identified ${data.items.length} items</span>`;
+                    showToast('Items added to queue');
                 } else {
-                    statusEl.innerText = 'No items found. Try again.';
-                    showToast('No items found', true);
+                    statusEl.innerText = 'No matches found';
                 }
             } catch (error) {
-                statusEl.innerText = 'Connection error';
-                console.error(error);
+                statusEl.innerText = 'Error';
             } finally {
-                labelEl.innerHTML = originalLabel;
+                labelEl.innerHTML = '🔍 Scan';
             }
         }
 
-        async function showPostModal(city) {
-            const item = scrapedItems[city];
-            if (!item) return;
-
-            try {
-                const response = await fetch('/api/post', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ item })
-                });
-
-                const data = await response.json();
-                const details = data.posting_details;
-
-                document.getElementById('modalBody').innerHTML = `
-                ${item.image_url ? `<img src="${item.image_url}" class="item-preview-img" alt="Item">` : ''}
-                
-                <div class="detail-card">
-                    <div class="detail-label">Listing Title</div>
-                    <div class="detail-value" id="copy-title">${details.title}</div>
-                    <div class="copy-pill" onclick="copyText('copy-title')">Copy</div>
-                </div>
-                
-                <div class="detail-card">
-                    <div class="detail-label">Asking Price</div>
-                    <div class="detail-value" id="copy-price">$${details.price}</div>
-                    <div class="copy-pill" onclick="copyText('copy-price')">Copy</div>
-                </div>
-                
-                <div class="detail-card">
-                    <div class="detail-label">Description</div>
-                    <div class="detail-value" id="copy-desc">${details.description}</div>
-                    <div class="copy-pill" onclick="copyText('copy-desc')">Copy</div>
-                </div>
-                
-                <div class="steps-container">
-                    ${data.instructions.map((inst, i) => `
-                        <div class="step-item">
-                            <div class="step-number">${i + 1}</div>
-                            <div>${inst}</div>
-                        </div>
-                    `).join('')}
-                </div>
-
-                <div style="margin-top:20px">
-                    <button class="btn-post" style="width:100%" onclick="closeModal()">
-                        Done - Proceed to Next
-                    </button>
-                </div>
-            `;
-
-                document.getElementById('postModal').classList.add('active');
-            } catch (error) {
-                showToast('Error loading details', true);
-                console.error(error);
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('postModal').classList.remove('active');
-        }
-
-        function copyText(elementId) {
-            const text = document.getElementById(elementId).innerText;
-
-            // Mobile-friendly copy
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Copied to clipboard!');
-            } catch (err) {
-                console.error('Copy failed', err);
-            }
-            document.body.removeChild(textArea);
-        }
-
-        function showToast(msg, isError = false) {
+        function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.innerText = msg;
-            toast.style.background = isError ? '#ef4444' : '#10b981';
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), 2000);
-        }
-
-        // Service Worker Registration for PWA
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').then(reg => {
-                    console.log('SW registered');
-                }).catch(err => {
-                    console.log('SW failed', err);
-                });
-            });
         }
     </script>
 </body>
