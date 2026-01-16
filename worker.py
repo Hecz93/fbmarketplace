@@ -37,7 +37,7 @@ def post_to_fb(item):
         browser = p.chromium.launch_persistent_context(
             user_data_dir,
             headless=False, # Set to False initially for manual login
-            geolocation={"latitude": item['lat'], "longitude": item['lon']},
+            geolocation={"latitude": 33.7455, "longitude": -117.8677},
             permissions=["geolocation"],
             viewport={'width': 1280, 'height': 720}
         )

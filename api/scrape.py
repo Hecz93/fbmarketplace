@@ -9,36 +9,23 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from lib.storage import save_scraped_items, save_image_base64, get_settings, add_to_post_queue
 
-# Load cities
-CITIES_DB = [
-    {"city": "New York, NY", "lat": 40.7128, "lon": -74.0060, "cl_url": "https://newyork.craigslist.org/search/fua"},
-    {"city": "Los Angeles, CA", "lat": 34.0522, "lon": -118.2437, "cl_url": "https://losangeles.craigslist.org/search/fua"},
-    {"city": "Chicago, IL", "lat": 41.8781, "lon": -87.6298, "cl_url": "https://chicago.craigslist.org/search/fua"},
-    {"city": "Houston, TX", "lat": 29.7604, "lon": -95.3698, "cl_url": "https://houston.craigslist.org/search/fua"},
-    {"city": "Phoenix, AZ", "lat": 33.4484, "lon": -112.0740, "cl_url": "https://phoenix.craigslist.org/search/fua"},
-    {"city": "Miami, FL", "lat": 25.7617, "lon": -80.1918, "cl_url": "https://miami.craigslist.org/search/fua"},
-    {"city": "Atlanta, GA", "lat": 33.7490, "lon": -84.3880, "cl_url": "https://atlanta.craigslist.org/search/fua"}
-]
-
-def get_city_data(city_name):
-    for c in CITIES_DB:
-        if city_name.lower() in c['city'].lower():
-            return c
-    return None
+# Local Focus Constants
+SANTA_ANA_COORD = {"lat": 33.7455, "lon": -117.8677}
+CL_URL = "https://orangecounty.craigslist.org/search/fua?nearbyArea=285&query=santa+ana"
 
 def rewrite_description(desc):
-    introduction = "Selling this item for a client. "
+    introduction = "Local Santa Ana Pickup. Selling for a client. "
     clean_desc = desc.replace("QR Code Link to This Post", "").strip()
-    return f"{introduction}\n\n{clean_desc}\n\nDM for availability. Pickup only."
+    return f"{introduction}\n\n{clean_desc}\n\nDM for location. Fast pickup preferred!"
 
-def scrape_craigslist(city_data, markup):
+def scrape_craigslist(markup):
     scraped_items = []
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
     
     try:
-        response = requests.get(city_data['cl_url'], headers=headers, timeout=10)
+        response = requests.get(CL_URL, headers=headers, timeout=10)
         soup = BeautifulSoup(response.text, 'html.parser')
-        listings = soup.select('.cl-static-search-result')[:3]
+        listings = soup.select('.cl-static-search-result')[:5]
         
         for item in listings:
             try:
@@ -46,7 +33,7 @@ def scrape_craigslist(city_data, markup):
                 price_text = item.select_one('.price').get_text(strip=True).replace('$', '').replace(',', '')
                 price = float(price_text)
                 
-                if price < 20 or price > 500: continue
+                if price < 10 or price > 1000: continue
                 
                 link = item.select_one('a').get('href', '')
                 item_soup = BeautifulSoup(requests.get(link, headers=headers, timeout=10).text, 'html.parser')
@@ -61,14 +48,15 @@ def scrape_craigslist(city_data, markup):
                         image_data_url = save_image_base64(img_src, img_res.content)
                 
                 item_obj = {
-                    "city": city_data['city'],
+                    "source": "Craigslist",
+                    "city": "Santa Ana, CA",
                     "title": title,
                     "original_price": price,
                     "listing_price": int(price * markup),
                     "description": rewrite_description(desc),
                     "image_url": image_data_url,
-                    "lat": city_data['lat'],
-                    "lon": city_data['lon'],
+                    "lat": SANTA_ANA_COORD['lat'],
+                    "lon": SANTA_ANA_COORD['lon'],
                     "source_url": link
                 }
                 scraped_items.append(item_obj)
@@ -79,34 +67,38 @@ def scrape_craigslist(city_data, markup):
     return scraped_items
 
 class handler(BaseHTTPRequestHandler):
-    def do_POST(self):
+    def do_GET(self):
         try:
-            content_length = int(self.headers['Content-Length'])
-            post_data = self.rfile.read(content_length)
-            data = json.loads(post_data.decode())
-            
-            settings = get_settings()
-            markup = settings.get('markup', 1.40)
-            
-            city_name = data.get('city')
-            city_data = get_city_data(city_name)
-            
-            if not city_data:
-                self.send_response(404)
-                self.send_header('Content-type', 'application/json')
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": "City not found"}).encode())
-                return
-            
-            scraped_items = scrape_craigslist(city_data, markup)
-            save_scraped_items(city_name, scraped_items)
+            # Simple GET /api/scrape?city=Santa%20Ana,%20CA or from path
+            city = "Santa Ana, CA" # Default for this local version
+            from lib.storage import get_scraped_items
+            items = get_scraped_items(city)
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
-            self.wfile.write(json.dumps({"status": "Scrape Complete", "items": scraped_items}).encode())
+            self.wfile.write(json.dumps({"items": items}).encode())
+        except Exception as e:
+            self.send_response(500)
+            self.wfile.write(json.dumps({"error": str(e)}).encode())
+
+    def do_POST(self):
+        try:
+            settings = get_settings()
+            markup = settings.get('markup', 1.40)
+            
+            # Focused scan for Santa Ana
+            scraped_items = scrape_craigslist(markup)
+            # We can expand to OfferUp/FB here if APIs are available or via the worker loop
+            
+            save_scraped_items("Santa Ana, CA", scraped_items)
+            
+            self.send_response(200)
+            self.send_header('Content-type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "Local Scan Complete", "items": scraped_items}).encode())
             
         except Exception as e:
             self.send_response(500)
