@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flip Commander - Vercel Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #10b981;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .card-status {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            min-height: 20px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn-scrape {
+            background: #475569;
+            color: white;
+        }
+
+        .btn-scrape:hover {
+            background: #64748b;
+            transform: translateY(-1px);
+        }
+
+        .btn-post {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .btn-post:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-post:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: #475569;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .item-image {
+            width: 100%;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .detail-row {
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: white;
+            font-weight: 500;
+        }
+
+        .instruction-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .instruction-list li {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 3px solid #3b82f6;
+            border-radius: 4px;
+        }
+
+        .copy-btn {
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+        }
+
+        /* Loader */
+        .loader {
+            border: 3px solid rgba(148, 163, 184, 0.2);
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 Flip Commander</h1>
+        <p class="subtitle">Serverless Edition - Powered by Vercel</p>
+        <div class="status-badge">✓ API Connected</div>
+
+        <div id="cityList"></div>
+    </div>
+
+    <!-- Posting Instructions Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📱 Post to Facebook</h2>
+                <span class="close-btn" onclick="closeModal()">✕</span>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const cities = [
+            "New York, NY",
+            "Los Angeles, CA",
+            "Chicago, IL",
+            "Houston, TX",
+            "Phoenix, AZ",
+            "Miami, FL",
+            "Atlanta, GA"
+        ];
+        let scrapedItems = {};
+
+        // Render city cards
+        cities.forEach(city => {
+            const cityKey = city.replace(/\s/g, '').replace(',', '');
+            document.getElementById('cityList').innerHTML += `
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3>${city}</h3>
+                        <div class="card-status" id="status-${cityKey}">Ready to scan</div>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-scrape" onclick="scrape('${city}')">
+                        🔍 Find Items
+                    </button>
+                    <button class="btn-post" id="btn-${cityKey}" onclick="showPostModal('${city}')" disabled>
+                        📤 Post to FB
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        async function scrape(city) {
+            const cityKey = city.replace(/\s/g, '').replace(',', '');
+            const statusEl = document.getElementById(`status-${cityKey}`);
+            statusEl.innerHTML = '<span class="loader"></span> Scanning Craigslist...';
+
+            try {
+                const response = await fetch('/api/scrape', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city })
+                });
+
+                const data = await response.json();
+
+                if (data.items && data.items.length > 0) {
+                    scrapedItems[city] = data.items[0];
+                    statusEl.innerHTML = `✓ Found: ${data.items[0].title}`;
+                    document.getElementById(`btn-${cityKey}`).disabled = false;
+                } else {
+                    statusEl.innerHTML = '⚠️ No items found (try again)';
+                }
+            } catch (error) {
+                statusEl.innerHTML = '❌ Error - check console';
+                console.error(error);
+            }
+        }
+
+        async function showPostModal(city) {
+            const item = scrapedItems[city];
+            if (!item) return;
+
+            try {
+                const response = await fetch('/api/post', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ item })
+                });
+
+                const data = await response.json();
+                const details = data.posting_details;
+
+                document.getElementById('modalBody').innerHTML = `
+                ${item.image_url ? `<img src="${item.image_url}" class="item-image" alt="Item">` : ''}
+                
+                <div class="detail-row">
+                    <div class="detail-label">Title</div>
+                    <div class="detail-value" id="copy-title">${details.title}</div>
+                    <button class="copy-btn" onclick="copyText('copy-title')">Copy</button>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">Price</div>
+                    <div class="detail-value" id="copy-price">$${details.price}</div>
+                    <button class="copy-btn" onclick="copyText('copy-price')">Copy</button>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value" id="copy-desc">${details.description}</div>
+                    <button class="copy-btn" onclick="copyText('copy-desc')">Copy</button>
+                </div>
+                
+                <div class="detail-row">
+                    <div class="detail-label">Location</div>
+                    <div class="detail-value">${details.location}</div>
+                </div>
+                
+                <ul class="instruction-list">
+                    ${data.instructions.map(inst => `<li>${inst}</li>`).join('')}
+                </ul>
+            `;
+
+                document.getElementById('postModal').classList.add('active');
+            } catch (error) {
+                alert('Error loading posting details');
+                console.error(error);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('postModal').classList.remove('active');
+        }
+
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text);
+            alert('✓ Copied to clipboard!');
+        }
+
+        // Close modal on background click
+        document.getElementById('postModal').addEventListener('click', (e) => {
+            if (e.target.id === 'postModal') closeModal();
+        });
+    </script>
+</body>
+
+</html>
