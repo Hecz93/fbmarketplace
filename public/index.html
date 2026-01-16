@@ -3,120 +3,211 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flip Commander - Vercel Edition</title>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <title>Flip Commander Pro</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.5);
+            --accent: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: white;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            padding: 20px;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
             min-height: 100vh;
+            padding: 20px 20px 100px 20px;
+            overflow-x: hidden;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 500px;
             margin: 0 auto;
         }
 
+        header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
         h1 {
-            font-size: 2rem;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
         }
 
         .subtitle {
-            color: #94a3b8;
-            margin-bottom: 30px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
         }
 
         .status-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            background: #10b981;
-            border-radius: 20px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 15px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            margin: 25px 0 15px 5px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .city-grid {
+            display: grid;
+            gap: 16px;
         }
 
         .card {
-            background: rgba(30, 41, 59, 0.8);
-            backdrop-filter: blur(10px);
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
             padding: 20px;
-            margin-bottom: 15px;
-            border-radius: 12px;
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
         }
 
         .card-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
+            align-items: flex-start;
+            margin-bottom: 20px;
         }
 
-        .card-header h3 {
+        .city-info h3 {
             font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 4px;
         }
 
-        .card-status {
-            font-size: 0.875rem;
-            color: #94a3b8;
-            min-height: 20px;
+        .city-status {
+            font-size: 0.8rem;
+            color: var(--text-dim);
         }
 
         .card-actions {
             display: flex;
-            gap: 10px;
-            margin-top: 15px;
+            gap: 12px;
         }
 
         button {
-            padding: 10px 20px;
+            flex: 1;
+            padding: 14px;
             border: none;
-            border-radius: 8px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.9rem;
             cursor: pointer;
-            font-weight: 600;
-            font-size: 0.875rem;
             transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
         }
 
         .btn-scrape {
-            background: #475569;
+            background: rgba(255, 255, 255, 0.05);
             color: white;
-        }
-
-        .btn-scrape:hover {
-            background: #64748b;
-            transform: translateY(-1px);
+            border: 1px solid var(--glass-border);
         }
 
         .btn-post {
-            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
             color: white;
-        }
-
-        .btn-post:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
         }
 
         .btn-post:disabled {
-            opacity: 0.5;
+            opacity: 0.3;
+            filter: grayscale(1);
             cursor: not-allowed;
-            transform: none;
+            box-shadow: none;
         }
 
-        /* Modal */
+        /* Modal Overlays */
         .modal {
             display: none;
             position: fixed;
@@ -124,140 +215,209 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(5px);
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             z-index: 1000;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
 
         .modal.active {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            opacity: 1;
         }
 
         .modal-content {
             background: #1e293b;
-            border-radius: 16px;
-            padding: 30px;
-            max-width: 500px;
+            border-radius: 28px;
+            padding: 24px;
             width: 100%;
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            max-height: 90vh;
+            max-width: 400px;
+            border: 1px solid var(--glass-border);
+            max-height: 85vh;
             overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
         }
 
         .modal-title {
             font-size: 1.5rem;
+            font-weight: 700;
         }
 
         .close-btn {
-            background: #475569;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 6px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            font-size: 1.2rem;
         }
 
-        .item-image {
+        .item-preview-img {
             width: 100%;
-            border-radius: 8px;
-            margin: 15px 0;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         }
 
-        .detail-row {
-            margin: 12px 0;
-            padding: 10px;
+        .detail-card {
             background: rgba(15, 23, 42, 0.5);
-            border-radius: 6px;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
         }
 
         .detail-label {
-            color: #94a3b8;
-            font-size: 0.875rem;
-            margin-bottom: 5px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            font-weight: 700;
         }
 
         .detail-value {
-            color: white;
+            font-size: 1rem;
             font-weight: 500;
+            padding-right: 60px;
+            word-break: break-word;
         }
 
-        .instruction-list {
-            list-style: none;
-            margin-top: 15px;
-        }
-
-        .instruction-list li {
-            padding: 10px;
-            margin: 8px 0;
-            background: rgba(59, 130, 246, 0.1);
-            border-left: 3px solid #3b82f6;
-            border-radius: 4px;
-        }
-
-        .copy-btn {
-            background: #10b981;
+        .copy-pill {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary);
             color: white;
-            padding: 8px 16px;
-            border-radius: 6px;
-            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .copy-btn:hover {
-            background: #059669;
+        .copy-pill:active {
+            opacity: 0.7;
+        }
+
+        .steps-container {
+            margin-top: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-dim);
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
 
         /* Loader */
         .loader {
-            border: 3px solid rgba(148, 163, 184, 0.2);
-            border-top: 3px solid #3b82f6;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top: 2px solid white;
             border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            animation: spin 1s linear infinite;
-            display: inline-block;
+            animation: spin 0.8s linear infinite;
         }
 
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
+            to {
                 transform: rotate(360deg);
             }
+        }
+
+        /* Pull to refresh / Overlays */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 2000;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h1>🚀 Flip Commander</h1>
-        <p class="subtitle">Serverless Edition - Powered by Vercel</p>
-        <div class="status-badge">✓ API Connected</div>
+        <header>
+            <p class="subtitle">Digital Arbitrage</p>
+            <h1>Flip Pro</h1>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                Cloud Engine Online
+            </div>
+        </header>
 
-        <div id="cityList"></div>
+        <p class="section-title">Active Markets</p>
+        <div class="city-grid" id="cityList"></div>
     </div>
 
-    <!-- Posting Instructions Modal -->
+    <!-- Posting Modal -->
     <div id="postModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title">📱 Post to Facebook</h2>
-                <span class="close-btn" onclick="closeModal()">✕</span>
+                <h2 class="modal-title">Marketplace</h2>
+                <div class="close-btn" onclick="closeModal()">✕</div>
             </div>
             <div id="modalBody"></div>
         </div>
     </div>
+
+    <div id="toast" class="toast">Copied to clipboard!</div>
 
     <script>
         const cities = [
@@ -271,20 +431,21 @@
         ];
         let scrapedItems = {};
 
-        // Render city cards
+        // Render cities
+        const cityList = document.getElementById('cityList');
         cities.forEach(city => {
             const cityKey = city.replace(/\s/g, '').replace(',', '');
-            document.getElementById('cityList').innerHTML += `
+            cityList.innerHTML += `
             <div class="card">
                 <div class="card-header">
-                    <div>
+                    <div class="city-info">
                         <h3>${city}</h3>
-                        <div class="card-status" id="status-${cityKey}">Ready to scan</div>
+                        <div class="city-status" id="status-${cityKey}">Ready to scan</div>
                     </div>
                 </div>
                 <div class="card-actions">
                     <button class="btn-scrape" onclick="scrape('${city}')">
-                        🔍 Find Items
+                        <span id="label-${cityKey}">🔍 Quick Scan</span>
                     </button>
                     <button class="btn-post" id="btn-${cityKey}" onclick="showPostModal('${city}')" disabled>
                         📤 Post to FB
@@ -296,7 +457,11 @@
         async function scrape(city) {
             const cityKey = city.replace(/\s/g, '').replace(',', '');
             const statusEl = document.getElementById(`status-${cityKey}`);
-            statusEl.innerHTML = '<span class="loader"></span> Scanning Craigslist...';
+            const labelEl = document.getElementById(`label-${cityKey}`);
+
+            const originalLabel = labelEl.innerHTML;
+            labelEl.innerHTML = '<div class="loader"></div>';
+            statusEl.innerText = 'Scanning Craigslist...';
 
             try {
                 const response = await fetch('/api/scrape', {
@@ -309,14 +474,18 @@
 
                 if (data.items && data.items.length > 0) {
                     scrapedItems[city] = data.items[0];
-                    statusEl.innerHTML = `✓ Found: ${data.items[0].title}`;
+                    statusEl.innerHTML = `<span style="color:var(--success)">✓ ${data.items[0].title}</span>`;
                     document.getElementById(`btn-${cityKey}`).disabled = false;
+                    showToast('Target item identified!');
                 } else {
-                    statusEl.innerHTML = '⚠️ No items found (try again)';
+                    statusEl.innerText = 'No items found. Try again.';
+                    showToast('No items found', true);
                 }
             } catch (error) {
-                statusEl.innerHTML = '❌ Error - check console';
+                statusEl.innerText = 'Connection error';
                 console.error(error);
+            } finally {
+                labelEl.innerHTML = originalLabel;
             }
         }
 
@@ -335,39 +504,45 @@
                 const details = data.posting_details;
 
                 document.getElementById('modalBody').innerHTML = `
-                ${item.image_url ? `<img src="${item.image_url}" class="item-image" alt="Item">` : ''}
+                ${item.image_url ? `<img src="${item.image_url}" class="item-preview-img" alt="Item">` : ''}
                 
-                <div class="detail-row">
-                    <div class="detail-label">Title</div>
+                <div class="detail-card">
+                    <div class="detail-label">Listing Title</div>
                     <div class="detail-value" id="copy-title">${details.title}</div>
-                    <button class="copy-btn" onclick="copyText('copy-title')">Copy</button>
+                    <div class="copy-pill" onclick="copyText('copy-title')">Copy</div>
                 </div>
                 
-                <div class="detail-row">
-                    <div class="detail-label">Price</div>
+                <div class="detail-card">
+                    <div class="detail-label">Asking Price</div>
                     <div class="detail-value" id="copy-price">$${details.price}</div>
-                    <button class="copy-btn" onclick="copyText('copy-price')">Copy</button>
+                    <div class="copy-pill" onclick="copyText('copy-price')">Copy</div>
                 </div>
                 
-                <div class="detail-row">
+                <div class="detail-card">
                     <div class="detail-label">Description</div>
                     <div class="detail-value" id="copy-desc">${details.description}</div>
-                    <button class="copy-btn" onclick="copyText('copy-desc')">Copy</button>
+                    <div class="copy-pill" onclick="copyText('copy-desc')">Copy</div>
                 </div>
                 
-                <div class="detail-row">
-                    <div class="detail-label">Location</div>
-                    <div class="detail-value">${details.location}</div>
+                <div class="steps-container">
+                    ${data.instructions.map((inst, i) => `
+                        <div class="step-item">
+                            <div class="step-number">${i + 1}</div>
+                            <div>${inst}</div>
+                        </div>
+                    `).join('')}
                 </div>
-                
-                <ul class="instruction-list">
-                    ${data.instructions.map(inst => `<li>${inst}</li>`).join('')}
-                </ul>
+
+                <div style="margin-top:20px">
+                    <button class="btn-post" style="width:100%" onclick="closeModal()">
+                        Done - Proceed to Next
+                    </button>
+                </div>
             `;
 
                 document.getElementById('postModal').classList.add('active');
             } catch (error) {
-                alert('Error loading posting details');
+                showToast('Error loading details', true);
                 console.error(error);
             }
         }
@@ -378,14 +553,39 @@
 
         function copyText(elementId) {
             const text = document.getElementById(elementId).innerText;
-            navigator.clipboard.writeText(text);
-            alert('✓ Copied to clipboard!');
+
+            // Mobile-friendly copy
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textArea);
         }
 
-        // Close modal on background click
-        document.getElementById('postModal').addEventListener('click', (e) => {
-            if (e.target.id === 'postModal') closeModal();
-        });
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.background = isError ? '#ef4444' : '#10b981';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(reg => {
+                    console.log('SW registered');
+                }).catch(err => {
+                    console.log('SW failed', err);
+                });
+            });
+        }
     </script>
 </body>
 

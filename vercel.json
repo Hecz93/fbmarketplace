@@ -10,20 +10,5 @@
             "source": "/(.*)",
             "destination": "/public/$1"
         }
-    ],
-    "routes": [
-        {
-            "src": "/api/(.*)",
-            "dest": "/api/$1"
-        },
-        {
-            "src": "/(.*)",
-            "dest": "/public/$1"
-        }
-    ],
-    "env": {
-        "VERCEL_BLOB_READ_WRITE_TOKEN": "@vercel_blob_token",
-        "KV_REST_API_TOKEN": "@kv_token",
-        "KV_REST_API_URL": "@kv_url"
-    }
+    ]
 }

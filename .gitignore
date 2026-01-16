@@ -27,3 +27,4 @@ downloaded_images/
 # OS
 .DS_Store
 Thumbs.db
+.vercel
